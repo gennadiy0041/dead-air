@@ -1,0 +1,26 @@
+[project]
+name = "dead-air"
+version = "1.0.0"
+description = "A practice world for confined-space entry permits, for testing and training AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+kit = ["agent-learning-kit==0.3.9"]
+dev = ["pytest"]
+
+[project.entry-points."fi.simulate.environments"]
+dead_air = "deadair.kit:DeadAirEnvironment"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["deadair"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
