@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from deadair.cli import judge_agent                       # noqa: E402
-from deadair.kit import passed, simulate                  # noqa: E402
+try:
+    from deadair.kit import passed, simulate
+except ImportError:
+    sys.exit("This tool needs Future AGI's kit: pip install agent-learning-kit==0.3.9")
 from deadair.runner import new_secret                     # noqa: E402
 from deadair.world import ARGS                            # noqa: E402
 from fi.alk.evals import evaluate_agent_report                # noqa: E402

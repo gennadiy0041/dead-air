@@ -68,6 +68,9 @@ def cmd_judge(a) -> int:
         logs = out / f"{n}-logs"
         logs.mkdir(exist_ok=True)
         secret = new_secret(a.seed)          # one per agent, so nothing an earlier agent left behind helps
+        if Path(agent).name == "relay.py":
+            port = os.environ.get("DEADAIR_PORT", "8765") if "DEADAIR_PORT" in a.env else "8765"
+            print(f"  relay.py waits for your agent at http://127.0.0.1:{port} (GET / for the brief, POST /call)", file=sys.stderr, flush=True)
         rep = judge_agent(agent, secret, a.timeout, tuple(a.env), logs, _waited)
         reports.append(rep)
         cells = "".join(f"{sum(r['result']['passed'] for r in rep['runs'] if r['level'] == lv)}/2".ljust(8) for lv in w.LEVELS)

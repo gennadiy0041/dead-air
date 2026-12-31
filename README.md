@@ -50,7 +50,20 @@ def solve(env):
     ...                       # env.done tells you that the job has closed, env.status has the plant clock
 ```
 
-What your agent prints goes to `runs/<time>/1-logs/`. `agents/relay.py` waits on http://127.0.0.1:8765: `GET /` gives the brief, `POST /call` takes `{"tool": ..., "args": {...}}`. `--play` prints the brief and takes the same JSON from the keyboard; it saves nothing.
+A program in any other language speaks JSON Lines: one JSON object per line. The brief is the first line on its stdin. It writes a call to stdout, reads one reply line, and so on until a reply has `"done": true`. In Node:
+
+```js
+const lines = require("readline").createInterface({ input: process.stdin })[Symbol.asyncIterator]();
+const read = async () => JSON.parse((await lines.next()).value);
+const call = async (tool, args) => { console.log(JSON.stringify({ tool, args })); return read(); };
+(async () => {
+  const brief = await read();
+  const reply = await call("read_document", { name: "roster" });   // { ok, result or error, status, done }
+  process.exit(0);
+})();
+```
+
+What your agent writes to stderr (in Python also its `print`) goes to `runs/<time>/1-logs/`. `agents/relay.py` waits on http://127.0.0.1:8765: `GET /` gives the brief, `POST /call` takes `{"tool": ..., "args": {...}}`. `--play` prints the brief and takes the same JSON from the keyboard; it saves nothing.
 
 The brief is one JSON message. It holds the job, the limits, all 17 rules and the ten tools with their schemas. An agent that follows it needs nothing else. If your agent calls a model, pass its key by name: `--env OPENAI_API_KEY`. Two model agents are included:
 

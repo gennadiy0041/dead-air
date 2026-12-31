@@ -104,6 +104,12 @@ def test_a_silent_agent_does_not_look_like_a_stuck_judge(tmp_path, capsys):
     assert capsys.readouterr().err.count("sent no call for 0.5 seconds, going on") == 6
 
 
+def test_the_model_agent_says_what_is_missing(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("DEADAIR_MODEL", raising=False)
+    main(["openai_agent.py", "--out", str(tmp_path / "out")])
+    assert "DEADAIR_MODEL is not set" in capsys.readouterr().out
+
+
 def test_a_wrong_file_is_not_a_receipt(tmp_path, capsys):
     (tmp_path / "x.json").write_text("[]")
     for name in ("nofile.json", "x.json"):

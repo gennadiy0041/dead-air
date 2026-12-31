@@ -30,6 +30,8 @@ def ask(messages, tools):
 
 
 def solve(env):
+    if not MODEL:
+        raise SystemExit("DEADAIR_MODEL is not set. Set it, and pass each variable on with --env NAME (see the top of this file).")
     book = Notebook(env)
     tools = [{"type": "function", "function": t} for t in env.brief["tools"]]
     brief = {k: v for k, v in env.brief.items() if k not in ("tools", "how_to_reply")}
