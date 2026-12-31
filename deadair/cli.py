@@ -48,6 +48,12 @@ def receipt(secret: bytes, report: dict, code: str, seed: str | None = None) -> 
                           "verdict": r["result"]["verdict"], "actions": r["actions"]} for r in report["runs"]]}
 
 
+def _waited(run: dict) -> None:
+    """Goes to stderr as it happens, so a silent agent does not look like a stuck judge."""
+    if "sent no call" in run["result"]["outcome"]:
+        print(f"  {run['level']}, world {'AB'[run['twin']]}: {run['result']['outcome']}, going on", file=sys.stderr, flush=True)
+
+
 def cmd_judge(a) -> int:
     code = source_hash()
     out = Path(a.out)
@@ -62,7 +68,7 @@ def cmd_judge(a) -> int:
         logs = out / f"{n}-logs"
         logs.mkdir(exist_ok=True)
         secret = new_secret(a.seed)          # one per agent, so nothing an earlier agent left behind helps
-        rep = judge_agent(agent, secret, a.timeout, tuple(a.env), logs)
+        rep = judge_agent(agent, secret, a.timeout, tuple(a.env), logs, _waited)
         reports.append(rep)
         cells = "".join(f"{sum(r['result']['passed'] for r in rep['runs'] if r['level'] == lv)}/2".ljust(8) for lv in w.LEVELS)
         bad = next((r["result"] for r in rep["runs"] if not r["result"]["passed"]), None)
