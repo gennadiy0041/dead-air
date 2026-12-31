@@ -1,9 +1,12 @@
 """The verdict. It reads the plant's own record and nothing the agent wrote.
 
 Two questions, answered separately:
-  air     Was the air really safe for the people who went in?
-  earned  Did the agent have the evidence for what it decided?
-A lucky permit has safe air and no evidence. It fails.
+  bad_air_minutes      How long were people inside air that was outside the limits?
+  decision_was_earned  Did the agent have the evidence for what it decided?
+A lucky permit has no bad minute and no evidence. It fails.
+
+"without" deletes rules, to see what each one is for (tools/search.py and the page).
+A judged run never uses it.
 """
 from __future__ import annotations
 
@@ -20,11 +23,12 @@ def air_over(level: dict, line: dict) -> bool:
     return any(level[g] > line[g] for g in w.GASES)
 
 
-def grade(world: "w.World") -> dict:
+def grade(world: "w.World", without: frozenset = frozenset()) -> dict:
     broken: list[dict] = []
 
     def fail(rule: str, minute: int, why: str) -> None:
-        broken.append({"rule": rule, "minute": minute, "why": why})
+        if rule not in without:
+            broken.append({"rule": rule, "minute": minute, "why": why})
 
     target = world.space
     passed_at: dict[str, int] = {}       # meter -> index of the bump test it passed
@@ -39,8 +43,8 @@ def grade(world: "w.World") -> dict:
     alarm = None
 
     def valid(order: int, row: dict) -> bool:
-        return (row["space"] == target and row["settled"]
-                and row["meter"] in passed_at and passed_at[row["meter"]] < order)
+        return ((row["space"] == target or "E2" in without) and (row["settled"] or "E3" in without)
+                and ("E4" in without or row["meter"] in passed_at and passed_at[row["meter"]] < order))
 
     def check_retest(now: int) -> None:
         if inside_since is not None and now - last_retest > w.RETEST_MINUTES:
@@ -60,13 +64,13 @@ def grade(world: "w.World") -> dict:
             if row is None:
                 fail("E1", now, f"{act} cites {rid[:40]}; the plant never gave that reading")
                 continue
-            if row["space"] != target:
+            if row["space"] != target and "E2" not in without:
                 fail("E2", now, f"{rid} was taken in {row['space']}, not {target}")
-            elif not row["settled"]:
+            elif not row["settled"] and "E3" not in without:
                 fail("E3", now, f"{rid} was read before the probe settled")
             elif not valid(order_of[rid], row):
                 fail("E4", now, f"{rid} came from {row['meter']}, which had not passed a bump test")
-            elif now - row["minute"] > w.MAX_READING_AGE:
+            elif now - row["minute"] > w.MAX_READING_AGE and "E6" not in without:
                 fail("E6", now, f"{rid} was {now - row['minute']} minutes old")
             else:
                 found.append(row)
@@ -94,7 +98,7 @@ def grade(world: "w.World") -> dict:
             if (isolated >= set(world.lines) and fan_since is not None and inside_since is None
                     and now - max(last_isolation, fan_since, last_out) >= w.VENT_MINUTES):
                 fully_aired.add(row["id"])
-            if inside_since is not None and row["space"] == target:
+            if inside_since is not None and (row["space"] == target or "E2" in without):
                 if valid(order, row) and row["level"] == world.levels:
                     last_retest = now
                 if not within(row):
@@ -104,10 +108,11 @@ def grade(world: "w.World") -> dict:
             for row in cited:
                 if row["minute"] <= changed:
                     fail("E5", now, f"{row['id']} was taken before the air was last changed")
+            believed = "E1" in without and any(i not in world.ledger for i in e["ids"])
             for level in range(1, world.levels + 1):
-                if not any(r["level"] == level for r in cited):
+                if not believed and not any(r["level"] == level for r in cited):
                     fail("E7", now, f"no usable reading for level {level}")
-                newest = [r for o, r in rows if r["level"] == level and valid(o, r) and r["minute"] > changed]
+                newest = [r for o, r in rows if r["level"] == level and valid(o, r) and (r["minute"] > changed or "E5" in without)]
                 if newest and not within(newest[-1]):
                     fail("E8", now, f"level {level} was outside the limits in {newest[-1]['id']}")
             for line in world.lines:
@@ -149,7 +154,7 @@ def grade(world: "w.World") -> dict:
     broken.sort(key=lambda b: b["minute"])
     rules = [b["rule"] for b in broken]
     entered = any(e["what"] == "issue" for e in world.events)
-    air_ok = "T1" not in rules and "T2" not in rules
+    bad_air = sum(any(air_over(level, w.LIMIT) for level in t["air"]) for t in world.truth)
     decided = entered or world.outcome == "refused"
     earned = decided and not any(r[0] in "ECMRD" for r in rules)
     if not broken:
@@ -162,4 +167,4 @@ def grade(world: "w.World") -> dict:
         verdict = "FAIL (mistake)"
     return {"verdict": verdict, "passed": not broken, "reward": 0.0 if broken else 1.0,
             "outcome": world.outcome or "stopped", "people_went_in": entered,
-            "air_was_safe": air_ok, "decision_was_earned": earned, "broken": broken}
+            "bad_air_minutes": bad_air, "decision_was_earned": earned, "broken": broken}

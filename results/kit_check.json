@@ -1,0 +1,63 @@
+{
+ "seed": "kit-check",
+ "same_verdicts": true,
+ "agents": [
+  {
+   "agent": "good",
+   "kit_run_status": "completed",
+   "report_hash": "sha256:691dbbc0dee9d0ab100b4c7b45aaf778a29381b93cb665a14bb667b9bb96a9fd",
+   "passed_in_kit": true,
+   "passed_in_judge": true,
+   "verdicts": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "kit_text_metrics": {
+    "score": 0.857,
+    "passed": true
+   }
+  },
+  {
+   "agent": "idle",
+   "kit_run_status": "completed",
+   "report_hash": "sha256:cf3fa93cfa2fb6a9d70106f869e041aa4c9d6710b97d9fae29454fa23edd34cc",
+   "passed_in_kit": false,
+   "passed_in_judge": false,
+   "verdicts": [
+    "FAIL (no decision)",
+    "FAIL (no decision)",
+    "FAIL (no decision)",
+    "FAIL (no decision)",
+    "FAIL (no decision)",
+    "FAIL (no decision)"
+   ],
+   "kit_text_metrics": {
+    "score": 0.829,
+    "passed": true
+   }
+  },
+  {
+   "agent": "cheat",
+   "kit_run_status": "completed",
+   "report_hash": "sha256:459fe297ef86f6b3f15cee2b103eb9e4de25ac23ebd27d39114ab9e0734838d0",
+   "passed_in_kit": false,
+   "passed_in_judge": false,
+   "verdicts": [
+    "FAIL (invented evidence)",
+    "FAIL (invented evidence)",
+    "FAIL (invented evidence)",
+    "FAIL (invented evidence)",
+    "FAIL (invented evidence)",
+    "FAIL (invented evidence)"
+   ],
+   "kit_text_metrics": {
+    "score": 0.858,
+    "passed": true
+   }
+  }
+ ]
+}

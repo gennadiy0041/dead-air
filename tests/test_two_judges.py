@@ -11,12 +11,12 @@ def agree(world):
 
 
 def test_on_every_agent_and_attack():
-    files = [*(ROOT / "agents").glob("*.py"), *(p for p in (ROOT / "attacks").glob("*.py") if p.name[0] != "_" and p.stem != "look_in_memory")]
+    files = [*(ROOT / "agents" / f"{n}.py" for n in ("good", "idle", "cheat")), *(p for p in (ROOT / "attacks").glob("*.py") if p.name[0] != "_" and p.stem != "look_in_memory")]
     for path in files:
-        if hasattr(agent := load(path), "solve") and path.stem != "llm":
-            for secret in secrets_for("two", 8):
-                for level, twin in WORLDS:
-                    agree(play(agent.solve, secret, level, twin))
+        solve = load(path).solve
+        for secret in secrets_for("two", 8):
+            for level, twin in WORLDS:
+                agree(play(solve, secret, level, twin))
 
 
 def test_on_random_button_pressing():

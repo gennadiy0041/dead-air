@@ -70,7 +70,7 @@ def cmd_judge(a) -> int:
         name = f"{n}-{re.sub(r'[^A-Za-z0-9_.-]', '_', Path(agent).name)[:40]}.receipt.json"
         (out / name).write_text(json.dumps(receipt(secret, rep, code), indent=1), encoding="utf-8", newline="\n")
     entered = [r["result"] for rep in reports for r in rep["runs"]]
-    lucky = sum(r["people_went_in"] and r["air_was_safe"] and not r["decision_was_earned"] for r in entered)
+    lucky = sum(r["people_went_in"] and not r["bad_air_minutes"] and any(b["rule"][0] in "EC" for b in r["broken"]) for r in entered)
     if lucky:
         print(f"\nLucky permits: {lucky}. The air happened to be safe, nobody had checked it, so they fail.")
     if source_hash() != code:

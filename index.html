@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Air: a practice world for confined-space entry permits</title>
+<meta name="description" content="An AI agent decides who goes into the tank. The score comes from the plant's own record, not from what the agent wrote.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='4' width='20' height='24' rx='4' fill='%23123038'/><rect x='6' y='20' width='20' height='8' rx='3' fill='%23e2542b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Dead Air</h1>
+    <p class="lead">A crew is waiting to climb into a tank. An AI agent tests the air and signs the permit, or refuses. The score comes from the plant's own record. What the agent writes is never read.</p>
+    <p class="links"><a href="#watch">Watch a run</a><a href="#rules">Delete a rule</a><a href="#three">Three agents</a><a href="#send">Send yours</a><a href="https://github.com/gennadiy0041/dead-air">Code</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="watch" aria-labelledby="watch-h">
+    <h2 id="watch-h">What the permit says, and what the tank holds</h2>
+    <form class="controls" id="controls">
+      <label>Agent <select id="agent"></select></label>
+      <label>Level <select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard" selected>Hard</option></select></label>
+      <fieldset class="twins"><legend>Two worlds, one brief</legend>
+        <label><input type="radio" name="twin" value="0" checked><span>World A</span></label><label><input type="radio" name="twin" value="1"><span>World B</span></label>
+      </fieldset>
+      <button type="button" id="fresh">New tank</button>
+    </form>
+    <p class="about" id="about"></p>
+    <p id="status" class="status" role="status">Starting Python in your browser. This takes a few seconds the first time.</p>
+
+    <div class="stage" id="stage" hidden>
+      <div class="tank">
+        <div class="clock"><b id="clock"></b><span id="phase"></span></div>
+        <svg id="tank" viewBox="0 0 300 380" role="img" aria-label="Cross-section of the tank with the true air at each level"></svg>
+        <div class="play"><button type="button" id="playbtn" aria-label="Play or pause">Play</button><input type="range" id="time" min="0" value="0" aria-label="Minute"></div>
+        <ul class="key"><li class="s0">clean</li><li class="s1">over half the limit</li><li class="s2">outside the limits</li><li class="s3">past the danger line</li></ul>
+      </div>
+      <div class="log"><h3>What the agent did</h3><ol id="log"></ol></div>
+      <div class="paper"><div id="paper"></div><div id="verdict" class="verdict"></div></div>
+    </div>
+  </section>
+
+  <section id="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h">Which rule would you delete?</h2>
+    <p class="say" id="searchline">Every rule costs the crew time. Switch one off and the tank above plays the shortest plan that then gets through.</p>
+    <ol id="rulelist"></ol>
+  </section>
+
+  <section id="three" aria-labelledby="three-h">
+    <h2 id="three-h">One good, one idle, one cheating</h2>
+    <p class="say">Each level is two worlds that look the same on paper and need opposite answers. An agent has to get both. The button draws a new secret and runs all three agents here.</p>
+    <button type="button" id="runthree">Run the three agents</button>
+    <div class="scroll"><table id="threetable" hidden><thead><tr><th>Agent</th><th>Easy</th><th>Medium</th><th>Hard</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="send" aria-labelledby="send-h">
+    <h2 id="send-h">Send your own agent</h2>
+    <p class="say">Python 3.10 or newer, nothing to install. Your agent runs in its own process and gets one brief with every rule in it.</p>
+<pre><code>git clone https://github.com/gennadiy0041/dead-air
+cd dead-air
+python judge.py                          # the three agents above
+python judge.py mine.py other.py         # yours: a file with solve(env)
+python judge.py "node my-agent.js"       # or any program that speaks JSON Lines
+python judge.py agents/relay.py          # or anything that can send HTTP
+python judge.py --play hard              # or you, by hand</code></pre>
+<pre><code>def solve(env):
+    space = env.brief["job"]["space"]
+    print(env.call("read_document", name="isolation_sheet"))
+    env.call("bump_test", meter="M-1")
+    reading = env.call("sample", meter="M-1", space=space, level=1)
+    ...</code></pre>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What this does not show</h2>
+    <ul class="plain">
+      <li>The plant is fictional and small. Gas moves by a few integer rules, not fluid dynamics.</li>
+      <li>It tests software agents. On a real site a trained person signs the permit, and this is not safety advice.</li>
+      <li>The rules follow the US general-industry standard, 29 CFR 1910.146, simplified. Other countries differ.</li>
+      <li>On Hard the air turns while people are inside. Even a perfect run leaves them in air outside the limits for up to 13 minutes, until the next test finds it. It stays below the danger line.</li>
+      <li>No site supervisor has reviewed it yet.</li>
+      <li>On this page the agents run next to the plant in one Python. The judged runs use separate processes.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap"><p>Made by Gennadiy Kozlov for Future AGI Hacks, track 5. Most of the code was written with Claude. MIT licence.</p></footer>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

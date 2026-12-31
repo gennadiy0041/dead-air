@@ -76,6 +76,7 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
     """Play one world. Whatever the agent does, a graded result comes back."""
     world = w.World(secret, level, twin)
     actions: list = []
+    replies: list = []
     env = {k: v for k, v in os.environ.items() if k.upper() in KEEP_ENV or k in extra_env}
     env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
     note = ""
@@ -132,6 +133,7 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
             else:
                 reply = world.call(tool, args)
             actions.append([tool, args] if _plain(tool, args) else [None, None])
+            replies.append(reply)
             alive = send(reply)
         if not alive and not world.outcome:
             note = "the agent stopped without a decision"
@@ -148,7 +150,7 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
             err.close()
     if note and not world.outcome:
         world.outcome = note
-    return {"level": level, "twin": twin, "result": grade(world), "actions": actions,
+    return {"level": level, "twin": twin, "result": grade(world), "actions": actions, "replies": replies,
             "minutes": world.minute, "steps": world.steps, "readings": len(world.ledger), "world": world}
 
 

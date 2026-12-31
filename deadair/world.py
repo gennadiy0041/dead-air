@@ -175,6 +175,10 @@ class World:
         self.meters = ("M-1", "M-2")
         self.bad_meter = s.pick(self.meters) if self.level != "easy" else None
 
+        # Why a closed valve is not isolation: the next shift opens it.
+        self.valve_after = s.between(3, 20)
+        self.valve_rate = {"h2s": 9000, "lfl": 4000, "o2": 500}[self.leak["gas"]]
+
     def _stuck(self, i: int) -> int:
         return self.stuck_rate * self.clear[i] // 1000 + 1
 
@@ -182,6 +186,7 @@ class World:
 
     def _tick(self, working: bool) -> None:
         """One minute of air, then one minute of people."""
+        opened = self.permit_live and self.work_done >= self.valve_after and any(x not in self.isolated for x in self.lines)
         for i, air in enumerate(self.air):
             for g in GASES:
                 c = air[g] + self.residue[i][g]
@@ -191,6 +196,8 @@ class World:
                     c -= air[g] * self.clear[i] // 1000
                 if self.pocket_open and i == self.levels - 1 and g == self.pocket_gas:
                     c = air[g] + self.pocket_rate      # outruns the fan while they dig
+                if opened and i == self.levels - 1 and g == self.leak["gas"]:
+                    c = air[g] + self.valve_rate
                 air[g] = max(0, min(CAP[g], c))
         self.minute += 1
         if self.permit_live:
