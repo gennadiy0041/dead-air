@@ -31,7 +31,7 @@ The permit exists to stop this, and it can be filled in without testing anything
 
 ```
 python judge.py mine.py                    # a file with solve(env)
-python judge.py good.py idle.py cheat.py   # any number of them, side by side
+python judge.py good.py mine.py            # any number of them, side by side
 python judge.py "node my-agent.js"         # any program that speaks JSON Lines
 python judge.py agents/relay.py            # any agent that can send HTTP
 python judge.py --play hard                # you, by hand

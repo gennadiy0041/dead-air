@@ -75,10 +75,13 @@ def _deep(value, left: int) -> bool:
 
 
 def command_for(agent: str) -> list[str]:
-    """A .py file with solve(env), or any command line. Paths are taken from where you stand."""
-    path = Path(agent)
-    if path.suffix == ".py" and path.is_file():
-        return [sys.executable, str(ROOT / "deadair" / "shim.py"), str(path.resolve())]
+    """A .py file with solve(env), or any command line. Paths are taken from where you stand.
+
+    A plain name such as good.py is also looked up in agents/ and attacks/.
+    """
+    for path in (Path(agent), ROOT / "agents" / agent, ROOT / "attacks" / agent):
+        if path.suffix == ".py" and path.is_file():
+            return [sys.executable, str(ROOT / "deadair" / "shim.py"), str(path.resolve())]
     parts = shlex.split(agent, posix=os.name != "nt")
     if os.name == "nt":
         parts = [p[1:-1] if len(p) > 1 and p[0] == p[-1] == '"' else p for p in parts]
@@ -166,7 +169,8 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
             proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.PIPE if log_dir else subprocess.DEVNULL, cwd=cwd, env=env)
         except OSError as e:
-            proc, note = None, f"the agent could not be started: {e}"
+            why = "no such file or program" if isinstance(e, FileNotFoundError) else type(e).__name__
+            proc, note = None, f"the agent could not be started: {Path(command[0]).name}, {why}"
         if proc:
             pipes = Pipes(proc, log_dir / f"{level}-{twin}.log" if log_dir else None)
             pipes.send(brief(world, timeout))

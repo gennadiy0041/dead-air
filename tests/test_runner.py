@@ -91,6 +91,13 @@ def test_a_command_with_a_relative_path_is_found(tmp_path, monkeypatch, capsys):
     assert "could not be started" in text and "1 of 2 agents passed" in text
 
 
+def test_the_included_agents_can_be_named_without_a_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert command_for("good.py")[2] == str(ROOT / "agents" / "good.py")
+    assert command_for("top_only.py")[2] == str(ROOT / "attacks" / "top_only.py")
+    assert command_for("missing.py") == ["missing.py"]
+
+
 def test_deep_arguments_and_long_logs_do_no_harm(tmp_path):
     code = """
 import sys
