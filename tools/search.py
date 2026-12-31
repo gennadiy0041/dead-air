@@ -10,7 +10,7 @@ Takes the honest routine and tries every combination of up to K deviations from 
      The shortest such plan for each rule goes to web/exploits.json, where the page
      replays it.
 
-    python tools/search.py            all rules, K = 3, about a minute on 4 cores
+    python tools/search.py            all rules, K = 3, 12 worlds, about a minute on 4 cores. Rewrites web/exploits.json
 """
 import json
 import sys
@@ -170,7 +170,9 @@ def search(job):
                 continue
             harm = sorted(g)
             best = found.get(rule)
-            key = (not harm, len(plan), len(calls))
+            signed = any(c[0] == "issue_permit" for c in calls)
+            clear = world.fixable and not signed if rule == "R1" else signed      # R1 is about refusing a job that could be done
+            key = (not harm, not clear, len(plan), len(calls))
             if best is None or key < best["key"]:
                 found[rule] = {"key": key, "rule": rule, "harm": harm, "plan": {a: str(b) for a, b in plan.items()},
                                "secret": secret.hex(), "level": level, "twin": twin, "actions": calls}
@@ -179,7 +181,7 @@ def search(job):
 
 def main():
     k = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-    seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     jobs = [(f"search-{s}", level, twin, k) for s in range(seeds) for level in w.LEVELS for twin in (0, 1)]
     begin, count, earned, holes, best = time.time(), 0, 0, [], {}
     with Pool(4) as pool:

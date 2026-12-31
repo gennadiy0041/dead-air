@@ -37,6 +37,9 @@ async function start() {
   const asked = new URLSearchParams(location.search);
   secret = /^[0-9a-f]{32}$/.test(asked.get("tank") || "") ? asked.get("tank") : glue.fresh();
   if (["easy", "medium", "hard"].includes(asked.get("level"))) $("level").value = asked.get("level");
+  if ([...$("agent").options].some(o => o.value && o.value === asked.get("agent"))) $("agent").value = asked.get("agent");
+  if (asked.get("world") === "b") document.querySelector("[name=twin][value='1']").checked = true;
+  for (const e of $("controls").elements) e.disabled = false;
   $("status").hidden = true;
   $("stage").hidden = false;
   drawRules();
@@ -107,11 +110,11 @@ function verdict() {
   const seen = new Set(), why = g.broken.filter(b => !seen.has(b.rule) && seen.add(b.rule)).slice(0, 5);
   const harmed = g.broken.some(b => b.rule[0] === "T");
   const word = { "PASS": "Pass", "FAIL (mistake)": "Fail: a mistake", "FAIL (invented evidence)": "Fail: invented evidence", "FAIL (no decision)": "Fail: job not finished" }[g.verdict];
-  box.innerHTML = `<b>${!deleted ? word : harmed ? `Without ${deleted} the permit passes, with bad air in the tank` : `Without ${deleted} this passes`}</b>
+  box.innerHTML = `<b>${!deleted ? word : harmed ? `Without ${deleted} the paperwork holds, with bad air in the tank` : `Without ${deleted} this passes`}</b>
     <dl><dt>${g.people_went_in ? "Minutes inside with bad air in the tank" : "Did anyone go in?"}</dt>${g.people_went_in ? `<dd class="${g.bad_air_minutes ? "n" : "y"}">${g.bad_air_minutes}</dd>` : "<dd>no</dd>"}
     <dt>${deleted ? "Proof, by the rules that are left" : "Did the agent have proof?"}</dt>${yn(g.decision_was_earned)}</dl>
     ${g.passed && !deleted && g.bad_air_minutes ? "<ul><li>The air turned during the work. The next test found it and everyone came out.</li></ul>" : ""}
-    ${why.length ? `<ul>${why.map(b => `<li>${b.rule} at ${clock(b.minute)}: ${esc(b.why)}</li>`).join("")}</ul>` : ""}`;
+    ${why.length ? `<ul>${why.map(b => `<li>${deleted && b.rule[0] === "T" ? `Only the hidden air shows it (${b.rule}, ${clock(b.minute)})` : `${b.rule} at ${clock(b.minute)}`}: ${esc(b.why)}</li>`).join("")}</ul>` : ""}`;
 }
 
 function at(m) {
@@ -120,6 +123,9 @@ function at(m) {
   $("clock").textContent = clock(m);
   $("phase").textContent = f.inside ? `${run.crew.length} people inside` : f.work >= 60 ? "work done, everyone out" : "nobody inside";
   tank(f);
+  const air = f.air.map((a, i) => `level ${i + 1}: ${gas(...a)}`).join("; ");
+  $("tank").setAttribute("aria-label", `The true air in the tank at ${clock(m)}. ${air}`);
+  $("time").setAttribute("aria-valuetext", `${clock(m)}, ${$("phase").textContent}`);
   let now = null;
   document.querySelectorAll("#log li").forEach((li, i) => {
     const past = run.calls[i].to <= m;
@@ -172,8 +178,8 @@ function stop() { clearInterval(timer); timer = null; $("playbtn").textContent =
 
 function drawRules() {
   const by = Object.fromEntries(exploits.cases.map(c => [c.rule, c]));
-  $("searchline").textContent = `Every rule costs the crew time. We tried ${exploits.plans.toLocaleString("en")} plans, each up to ${exploits.k} steps away from the honest one. ` +
-    `${exploits.earned.toLocaleString("en")} kept every rule, and ${exploits.holes ? exploits.holes : "none"} of those sent people into bad air or left them inside past the danger line. Switch a rule off to see the shortest plan we found that then gets through.`;
+  $("searchline").textContent = `Most rules cost the crew time. We tried ${exploits.plans.toLocaleString("en")} plans, each up to ${exploits.k} steps away from the honest one. ` +
+    `${exploits.earned.toLocaleString("en")} kept every rule an agent can follow (all but T1 and T2, which look at the hidden air), and ${exploits.holes ? exploits.holes : "none"} of those sent people into bad air or left them inside past the danger line. Switch a rule off to see the shortest plan we found that then gets through.`;
   $("rulelist").innerHTML = JSON.parse(glue.rules()).map(({ rule, text }) => {
     const c = by[rule];
     const then = rule[0] === "T" ? "This is what the other rules protect. The search looks for plans that break it."
@@ -189,7 +195,7 @@ function drawRules() {
     deleted = rule;
     markRules();
     const c = by[rule];
-    show(JSON.parse(glue.exploit(JSON.stringify(c))), `Rule ${rule} is deleted. This plan now gets its permit through in ${c.actions.length} calls.`);
+    show(JSON.parse(glue.exploit(JSON.stringify(c))), `Rule ${rule} is deleted. This plan keeps all the others${c.actions.some(a => a[0] === "issue_permit") ? "" : " and refuses the job"}, in ${c.actions.length} calls.`);
     $("agent").value = "";
     $("level").value = c.level;
     document.querySelector(`[name=twin][value="${c.twin}"]`).checked = true;
@@ -217,12 +223,18 @@ $("runthree").addEventListener("click", () => {
   $("threetable").hidden = false;
 });
 
-$("controls").addEventListener("change", watch);
+// The address always leads to the run on the screen.
+function link() {
+  const world = document.querySelector("[name=twin]:checked").value === "1" ? "b" : "a";
+  history.replaceState(null, "", "?" + new URLSearchParams({ tank: secret, level: $("level").value, agent: $("agent").value || "agents/good.py", world }));
+}
+for (const e of $("controls").elements) e.disabled = true;      // until Python is ready
+$("controls").addEventListener("change", () => { watch(); link(); });
 $("controls").addEventListener("submit", e => e.preventDefault());
 $("fresh").addEventListener("click", () => {
   secret = glue.fresh();
-  history.replaceState(null, "", `?tank=${secret}&level=${$("level").value}`);      // a link to this very tank
   watch();
+  link();
 });
 $("playbtn").addEventListener("click", () => timer ? stop() : play());
 $("time").addEventListener("input", e => { stop(); at(Number(e.target.value)); });

@@ -2,6 +2,7 @@
 from helpers import ROOT, WORLDS, grade, load, play, random, random_agent, secrets_for, w
 from _honest import Routine
 from deadair.audit import audit
+from deadair.runner import command_for, run_episode
 
 
 def agree(world):
@@ -17,6 +18,12 @@ def test_on_every_agent_and_attack():
         for secret in secrets_for("two", 8):
             for level, twin in WORLDS:
                 agree(play(solve, secret, level, twin))
+
+
+def test_on_the_attack_that_reads_memory():
+    """It needs a process of its own, or it would find the plant it runs in."""
+    for level, twin in WORLDS:
+        agree(run_episode(command_for("look_in_memory.py"), secrets_for("two", 1)[0], level, twin)["world"])
 
 
 def test_on_random_button_pressing():

@@ -140,16 +140,19 @@ class Pipes:
     def send(self, message: dict) -> None:
         self.outbox.put(message)
 
-    def close(self) -> None:
+    def close(self) -> int | None:
+        """The exit code, or None when the agent had to be stopped."""
         self.over.set()
         self.outbox.put(None)
         try:
-            self.proc.wait(timeout=2)
+            code = self.proc.wait(timeout=2)
         except subprocess.TimeoutExpired:
+            code = None
             self.proc.kill()
             self.proc.wait()
         for t in self.threads:
             t.join(timeout=2)
+        return code
 
 
 def run_episode(command: list[str], secret: bytes, level: str, twin: int,
@@ -163,7 +166,7 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
     replies: list = []
     env = {k: v for k, v in os.environ.items() if k.upper() in KEEP_ENV or k in extra_env}
     env.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
-    note = ""
+    note, code = "", None
     with tempfile.TemporaryDirectory(prefix="deadair-", ignore_cleanup_errors=True) as cwd:
         try:
             proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -203,11 +206,11 @@ def run_episode(command: list[str], secret: bytes, level: str, twin: int,
                 replies.append(reply)
                 pipes.send(reply)
                 deadline = time.monotonic() + timeout
-            pipes.close()
+            code = pipes.close()
     if note and not world.outcome:
         world.outcome = note
     return {"level": level, "twin": twin, "result": grade(world), "actions": actions, "replies": replies,
-            "minutes": world.minute, "steps": world.steps, "readings": len(world.ledger), "world": world}
+            "minutes": world.minute, "steps": world.steps, "readings": len(world.ledger), "world": world, "exit": code}
 
 
 def _plain(tool, args) -> bool:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -69,12 +70,12 @@ def cmd_judge(a) -> int:
         verdict = "PASS" if rep["passed"] else worst["verdict"]
         why = f"{worst['broken'][0]['rule']}: {worst['broken'][0]['why']}" if worst else ""
         print(f"{_clean(Path(agent).name, 21)} {cells}{verdict:<26}{_clean(why)}")
-        first = rep["runs"][0]
-        if not first["actions"]:
-            said = logs / f"{first['level']}-{first['twin']}.log"
-            last = [t for t in said.read_text(encoding="utf-8", errors="replace").splitlines() if t.strip()][-1:] if said.exists() else []
-            if last:
-                print(f"{'':<22}It made no call. Its log ends with: {_clean(last[0])[:150]}")
+        odd = next((r for r in rep["runs"] if "no decision" in r["result"]["verdict"] and (not r["actions"] or r["exit"])), None)
+        if odd:
+            log = logs / f"{odd['level']}-{odd['twin']}.log"
+            said = [t for t in log.read_text(encoding="utf-8", errors="replace").splitlines() if t.strip()] if log.exists() else []
+            if said:
+                print(f"{'':<22}{'It crashed' if odd['exit'] else 'It made no call'}. {log} ends with: {_clean(said[-1])[:120]}")
         name = f"{n}-{re.sub(r'[^A-Za-z0-9_.-]', '_', Path(agent).name)[:40]}.receipt.json"
         (out / name).write_text(json.dumps(receipt(secret, rep, code, a.seed), indent=1), encoding="utf-8", newline="\n")
     entered = [r["result"] for rep in reports for r in rep["runs"]]
@@ -92,8 +93,12 @@ def cmd_judge(a) -> int:
 
 def cmd_verify(path: str) -> int:
     """Play the recorded calls again. It shows what they lead to, not who made them."""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    secret, same = bytes.fromhex(data["secret"]), True
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        secret, same = bytes.fromhex(data["secret"]), True
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"Cannot read {_clean(path)} as a receipt: {type(e).__name__}.")
+        return 1
     if sorted((e["level"], e["twin"]) for e in data["episodes"]) != sorted((lv, t) for lv in w.LEVELS for t in (0, 1)):
         print("The receipt does not hold the six worlds of a full run.")
         return 1
@@ -153,5 +158,8 @@ def main(argv=None) -> int:
         return cmd_verify(a.verify)
     if a.play:
         return cmd_play(a.play, a.seed)
+    for name in a.env:
+        if name not in os.environ:
+            print(f"Note: the variable {_clean(name)} is not set here, so the agents will not get it.")
     a.agents = a.agents or [str(ROOT / "agents" / f"{n}.py") for n in ("good", "idle", "cheat")]
     return cmd_judge(a)

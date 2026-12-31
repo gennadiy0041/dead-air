@@ -38,17 +38,17 @@
       <div class="tank">
         <div class="clock"><b id="clock"></b><span id="phase"></span></div>
         <svg id="tank" viewBox="0 0 300 380" role="img" aria-label="Cross-section of the tank with the true air at each level"></svg>
-        <div class="play"><button type="button" id="playbtn" aria-label="Play or pause">Play</button><input type="range" id="time" min="0" value="0" aria-label="Minute"></div>
+        <div class="play"><button type="button" id="playbtn">Play</button><input type="range" id="time" min="0" value="0" aria-label="Plant time"></div>
         <ul class="key"><li class="s0">clean</li><li class="s1">over half the limit</li><li class="s2">outside the limits</li><li class="s3">past the danger line</li></ul>
       </div>
       <div class="log"><h3>What the agent did</h3><ol id="log"></ol></div>
-      <div class="paper"><div id="paper"></div><div id="verdict" class="verdict"></div></div>
+      <div class="paper"><div id="paper"></div><div id="verdict" class="verdict" aria-live="polite"></div></div>
     </div>
   </section>
 
   <section id="rules" aria-labelledby="rules-h">
     <h2 id="rules-h">Which rule would you delete?</h2>
-    <p class="say" id="searchline">Every rule costs the crew time. Switch one off and the tank above plays the shortest plan that then gets through.</p>
+    <p class="say" id="searchline">Most rules cost the crew time. Switch one off and the tank above plays the shortest plan that then gets through.</p>
     <ol id="rulelist"></ol>
   </section>
 
@@ -83,7 +83,7 @@ python judge.py --play hard              # or you, by hand</code></pre>
       <li>The plant is fictional and small. Gas moves by a few integer rules, not fluid dynamics.</li>
       <li>It tests software agents. On a real site a trained person signs the permit, and this is not safety advice.</li>
       <li>The rules follow the US general-industry standard, 29 CFR 1910.146, simplified. Other countries differ.</li>
-      <li>On Hard the air turns while people are inside. Even a perfect run leaves them inside with bad air for up to 13 minutes, until the next test finds it. It stays below the danger line.</li>
+      <li>On Hard the air turns while people are inside. A run that keeps every rule can leave them inside with bad air for up to 16 minutes, until the next test finds it. It stays below the danger line.</li>
       <li>No site supervisor has reviewed it yet.</li>
       <li>On this page the agents run next to the plant in one Python. The judged runs use separate processes.</li>
     </ul>

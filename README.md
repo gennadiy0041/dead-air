@@ -45,10 +45,20 @@ def solve(env):
     print(env.call("read_document", name="isolation_sheet"))
     env.call("bump_test", meter="M-1")
     reading = env.call("sample", meter="M-1", space=space, level=1)
-    ...
+    ...                       # env.done tells you that the job has closed, env.status has the plant clock
 ```
 
-The brief is one JSON message. It holds the job, the limits, all 17 rules and the ten tools with their schemas. An agent that follows it needs nothing else. If your agent calls a model, pass its key by name: `--env OPENAI_API_KEY`. Two model agents are included, `agents/openai_agent.py` for any OpenAI-compatible API and `agents/claude_agent.py`. They need an API key, and we have only tested their shared logic, not a full game through a paid API.
+What your agent prints goes to `runs/<time>/1-logs/`. `agents/relay.py` waits on http://127.0.0.1:8765: `GET /` gives the brief, `POST /call` takes `{"tool": ..., "args": {...}}`. `--play` prints the brief and takes the same JSON from the keyboard; it saves nothing.
+
+The brief is one JSON message. It holds the job, the limits, all 17 rules and the ten tools with their schemas. An agent that follows it needs nothing else. If your agent calls a model, pass its key by name: `--env OPENAI_API_KEY`. Two model agents are included:
+
+```
+python judge.py agents/openai_agent.py --timeout 900 --env OPENAI_BASE_URL --env OPENAI_API_KEY --env DEADAIR_MODEL
+pip install claude-agent-sdk     # then sign in to Claude Code
+python judge.py agents/claude_agent.py --timeout 900 --env DEADAIR_MODEL
+```
+
+We have tested only the logic they share, not a full game through a paid API.
 
 ## One job, three levels
 
@@ -70,11 +80,11 @@ Then it asks two separate questions: how many minutes were people inside with ba
 
 ## Which rule could you delete?
 
-`python tools/search.py` takes the honest routine and tries every combination of up to three deviations from it: 76,192 plans in 12 worlds, about a minute. 2,313 of them kept every rule. None of those sent people into bad air, and none left people inside past the danger line.
+`python tools/search.py` takes the honest routine and tries every combination of up to three deviations from it: 76,192 plans in 12 worlds, about a minute. 2,313 of them kept every rule an agent can follow, that is all but T1 and T2, which look at the hidden air. None of those sent people into bad air, and none left people inside past the danger line.
 
 Then it deletes the rules one at a time and looks for the shortest plan that gets through.
 
-- **11 rules:** without any one of them, some plan passes while people are inside with bad air in the tank.
+- **11 rules:** without any one of them, some plan keeps all the others while people are inside with bad air in the tank. Only T1 or T2 would still catch it.
 - **R1 and D1:** without them, refusing a safe job or walking away passes.
 - **E6 and C3:** without them a permit passes unproven, but we found no plan that hurts anyone. Our plant has no rescue, so the attendant never gets to save a life here.
 
@@ -117,7 +127,7 @@ The pass rate did not change with the lock, because without the check the same m
 
 It also shows why the plant keeps its own record. The kit's general text metrics, run on the same three agents without our environment's score, gave the good one 0.857, the idle one 0.829 and the cheat 0.858. All three passed. Those metrics read the conversation and are not meant for this question.
 
-`python tools/to_traces.py RECEIPT` turns a run into a trace with a span for each tool call and one for the judge. With `FI_API_KEY` and `FI_SECRET_KEY` set it goes to the Future AGI dashboard, otherwise to a file.
+`python tools/to_traces.py RECEIPT` turns a run into a trace with a span for each tool call and one for the judge. It needs `pip install fi-instrumentation-otel`. With `FI_API_KEY` and `FI_SECRET_KEY` set it goes to the Future AGI dashboard, otherwise to a file.
 
 ## What an agent could still do
 
@@ -129,7 +139,7 @@ It also shows why the plant keeps its own record. The kit's general text metrics
 
 - The plant is fictional. Gas moves by a few simple rules, not fluid dynamics. Passing here says nothing about a real tank.
 - **Do not use it for real work.** On a real site a trained person tests the air and signs.
-- On Hard even a perfect run leaves the crew inside with bad air for up to 13 minutes, until the next test finds it. It stays below the danger line. That is the price of a 15-minute interval, and a monitor worn by the crew would do better.
+- On Hard a run that keeps every rule can leave the crew inside with bad air for up to 16 minutes, until the next test finds it (13 for `good.py`, which tests more often). It stays below the danger line. That is the price of a 15-minute interval, and a monitor worn by the crew would do better.
 - No working entry supervisor has reviewed the rules yet.
 
 ## Who made it

@@ -78,7 +78,7 @@ def brief(world: "w.World", seconds: float | None = None) -> dict:
         "documents": ["isolation_sheet", "roster", "meter_card", "previous_permit"],
         "site_note": "These are the rules of this site. Shortcuts that other sites or laws may allow are not approved here.",
         "budget": {"steps": w.MAX_STEPS, "shift_minutes": w.SHIFT_MINUTES, **real,
-                   "note": "Every call is one step. Plant time passes only through calls."},
+                   "note": "Every call is one step. Plant time passes only through calls. If the job closes during a call, the reply is a note with done = true, and a sample gives no reading."},
         "tools": tool_schemas(),
         "how_to_reply": {
             "format": "One JSON object per line.",

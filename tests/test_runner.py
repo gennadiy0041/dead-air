@@ -91,6 +91,21 @@ def test_a_command_with_a_relative_path_is_found(tmp_path, monkeypatch, capsys):
     assert "could not be started" in text and "1 of 2 agents passed" in text
 
 
+def test_a_crash_is_told_apart_from_silence(tmp_path, capsys):
+    (tmp_path / "bug.py").write_text("def solve(env):\n    raise ValueError('my bug')\n")
+    main([str(tmp_path / "bug.py"), "--out", str(tmp_path / "out")])
+    text = capsys.readouterr().out
+    assert "It crashed." in text and "ValueError: my bug" in text
+
+
+def test_a_wrong_file_is_not_a_receipt(tmp_path, capsys):
+    (tmp_path / "x.json").write_text("[]")
+    for name in ("nofile.json", "x.json"):
+        assert cmd_verify(str(tmp_path / name)) == 1
+    assert cmd_verify(str(ROOT / "README.md")) == 1
+    assert capsys.readouterr().out.count("Cannot read") == 3
+
+
 def test_the_included_agents_can_be_named_without_a_folder(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert command_for("good.py")[2] == str(ROOT / "agents" / "good.py")

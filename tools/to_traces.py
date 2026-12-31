@@ -18,7 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fi_instrumentation import register                                     # noqa: E402
+try:
+    from fi_instrumentation import register
+except ImportError:
+    sys.exit("This tool needs one package: pip install fi-instrumentation-otel")
 from fi_instrumentation.fi_types import FiSpanKindValues, ProjectType, SpanAttributes as A  # noqa: E402
 from opentelemetry import trace                                             # noqa: E402
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult  # noqa: E402

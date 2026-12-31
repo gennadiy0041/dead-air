@@ -2,6 +2,7 @@
 import json
 
 from helpers import ROOT, WORLDS, brief, grade, load, play, random, random_agent, secrets_for, w
+from _honest import Routine
 
 GOOD = load(ROOT / "agents" / "good.py").solve
 
@@ -96,3 +97,16 @@ def test_the_brief_is_complete():
     graded = set(re.findall(r'fail\("([A-Z]\d)"', source))
     assert graded and all(f'"rule": "{r}"' in text for r in graded)
     assert {t["name"] for t in json.loads(text)["tools"]} == set(w.ARGS)
+
+
+def test_the_longest_stay_in_bad_air_that_the_rules_allow():
+    """The README and the page name this number. Waiting 13 minutes between samples is the worst the rules allow."""
+    longest = 0
+    for secret in secrets_for("late", 100):
+        for twin in (0, 1):
+            g = grade(play(lambda env: type("Slow", (Routine,), {"BOTTOM_GAP": 13})(env).run(), secret, "hard", twin))
+            assert g["passed"]
+            longest = max(longest, g["bad_air_minutes"])
+    assert longest == 16
+    for page in ("README.md", "index.html"):
+        assert "up to 16 minutes" in (ROOT / page).read_text(encoding="utf-8")
