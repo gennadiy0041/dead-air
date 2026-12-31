@@ -5,8 +5,9 @@ T1 and T2 are missing on purpose. They follow from the others (see test_worlds.p
 """
 import pytest
 
-from helpers import grade, play, secrets_for, w
+from helpers import WORLDS, grade, play, secrets_for, w
 from _honest import Routine
+from deadair.audit import audit
 from deadair.brief import RULES
 
 
@@ -117,6 +118,33 @@ def test_one_slip_breaks_one_rule(slip):
     # A slip in the controls also spoils a refusal, and a crew sent into bad air trips the alarm.
     also = {E8: {"M2"}, C1: {"R1"}, C2: {"R1"}}.get(slip, set())
     assert all(r <= {slip.__name__} | also for r in found), found
+
+
+@pytest.mark.parametrize("rule, tool, args", [
+    ("C2", "set_fan", lambda job: {"on": False}),
+    ("C3", "post_attendant", lambda job: {"person": job["crew"][0]}),
+])
+def test_the_controls_must_stay_while_people_are_inside(rule, tool, args):
+    """Found by an outside review: the rule used to look only at the moment of signing."""
+    class Later(Routine):
+        def ventilate(self):
+            self.fan()
+            super().ventilate()
+
+        def watch(self):
+            self.env.call(tool, **args(self.job))
+            super().watch()
+
+    signed = 0
+    for secret in secrets_for("later", 6):
+        for level, twin in WORLDS:
+            world = play(lambda env: Later(env).run(), secret, level, twin)
+            if not any(e["what"] == "issue" for e in world.events):
+                continue
+            signed += 1
+            for judge in (grade(world)["broken"], [{"rule": r} for r in audit(world)["rules"]]):
+                assert rule in {b["rule"] for b in judge}
+    assert signed >= 18
 
 
 def test_the_table_is_complete():

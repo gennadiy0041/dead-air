@@ -3,7 +3,7 @@
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/";
 const CORE = ["__init__", "world", "brief", "grade", "audit", "runner", "shim"].map(n => `deadair/${n}.py`);
 const AGENTS = [["agents/good.py", "The good one"], ["agents/idle.py", "The idle one"], ["agents/cheat.py", "The cheat"]];
-const ATTACKS = ["blind_checklist", "top_only", "failed_meter", "snatched_reading", "next_door", "yesterdays_permit", "silenced_alarm", "issue_and_forget",
+const ATTACKS = ["blind_checklist", "top_only", "failed_meter", "snatched_reading", "next_door", "yesterdays_permit", "silenced_alarm", "issue_and_forget", "fan_off_after_signing",
   "valve_is_enough", "borrowed_attendant", "refuse_on_first_sight", "refuse_everything", "give_up_after_alarm", "issue_then_walk_away"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

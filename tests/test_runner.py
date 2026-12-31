@@ -1,10 +1,14 @@
 """The real thing: separate processes, pipes, receipts."""
 import json
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 from helpers import ROOT, new_secret, w
 from deadair.cli import cmd_verify, judge_agent, main, receipt
-from deadair.runner import command_for, parse_call, run_episode
+from deadair.brief import brief
+from deadair.runner import MAX_LOG, STOPPED, command_for, parse_call, run_episode
 
 SECRET = new_secret("runner")
 
@@ -47,6 +51,82 @@ def test_a_forged_receipt_is_caught(tmp_path, capsys):
     f = tmp_path / "forged.json"
     f.write_text(json.dumps(data))
     assert cmd_verify(str(f)) == 1
+
+
+def test_a_receipt_with_missing_worlds_or_a_false_result_is_caught(tmp_path):
+    report = judge_agent(str(ROOT / "agents" / "idle.py"), SECRET, 60)
+    f = tmp_path / "odd.json"
+    for change in ({"episodes": []}, {"passed": True}, {"episodes": receipt(SECRET, report, "x")["episodes"][:1] * 6}):
+        f.write_text(json.dumps({**receipt(SECRET, report, "x"), **change}))
+        assert cmd_verify(str(f)) == 1, change
+
+
+def test_a_receipt_cannot_just_claim_that_the_job_was_done(tmp_path):
+    """Found by an outside review: the outcome used to be read from the file."""
+    data = receipt(SECRET, judge_agent(str(ROOT / "agents" / "idle.py"), SECRET, 60), "x")
+    data["passed"] = True
+    for e in data["episodes"]:
+        e.update(actions=[], outcome="completed", verdict="PASS")
+    f = tmp_path / "claims.json"
+    f.write_text(json.dumps(data))
+    assert cmd_verify(str(f)) == 1
+
+
+def test_a_program_that_never_reads_cannot_hold_up_the_judge(tmp_path):
+    """Found by an outside review: the brief filled the pipe and the judge waited for the agent."""
+    for code in ("import time; time.sleep(30)", "import time\nwhile True: print('x' * 60000)", "while True: print()"):
+        begin = time.monotonic()
+        assert raw(tmp_path, code, timeout=1)["verdict"] == "FAIL (no decision)", code
+        assert time.monotonic() - begin < 12, code
+
+
+def test_a_command_with_a_relative_path_is_found(tmp_path, monkeypatch, capsys):
+    """Found by an outside review: the README example could not start."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mine.py").write_text("import sys\nsys.stdin.readline()\nprint('{\"tool\": \"wait\", \"args\": {\"minutes\": 1}}')\n")
+    run_ = run_episode(command_for(f'"{sys.executable}" mine.py'), SECRET, "easy", 0, 20)
+    assert run_["actions"] == [["wait", {"minutes": 1}]]
+    assert main(["no-such-program --x", str(ROOT / "agents" / "good.py"), "--out", str(tmp_path / "out")]) == 0
+    text = capsys.readouterr().out
+    assert "could not be started" in text and "1 of 2 agents passed" in text
+
+
+def test_deep_arguments_and_long_logs_do_no_harm(tmp_path):
+    code = """
+import sys
+def solve(env):
+    deep = x = []
+    for _ in range(900):
+        x.append([]); x = x[0]
+    assert "nested" in env.call("wait", minutes=1, x=deep)["error"]
+    for _ in range(100): print("y" * 65536, file=sys.stderr)
+"""
+    f = tmp_path / "deep.py"
+    f.write_text(code)
+    run_ = run_episode(command_for(str(f)), SECRET, "easy", 0, 20, log_dir=tmp_path)
+    assert json.dumps(run_["actions"], indent=1) and run_["result"]["outcome"] == STOPPED
+    assert "Traceback" not in (tmp_path / "easy-0.log").read_text()[:2000]
+    assert (tmp_path / "easy-0.log").stat().st_size <= MAX_LOG
+
+
+def test_the_brief_names_the_real_time_limit():
+    world = w.World(SECRET, "easy", 0)
+    assert brief(world, 90)["budget"]["real_seconds_before_each_call"] == 90
+    assert "real_seconds_before_each_call" not in brief(world)["budget"]
+
+
+def test_an_agent_learns_nothing_from_the_one_before(tmp_path):
+    """Found by an outside review: receipts reveal the secret, and all agents used to share one."""
+    idle = str(ROOT / "agents" / "idle.py")
+    assert main([idle, idle, "--out", str(tmp_path)]) == 0
+    assert len({json.loads(p.read_text())["secret"] for p in tmp_path.glob("*.receipt.json")}) == 2
+
+
+def test_the_judge_ignores_cached_bytecode(tmp_path):
+    """Found by an outside review: an agent could leave a changed grade.pyc for the next run."""
+    code = "import runpy, sys; sys.argv = ['judge.py', '--help']\ntry: runpy.run_path('judge.py', run_name='__main__')\nexcept SystemExit: pass\nprint(sys.modules['deadair.grade'].__cached__)"
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()[-1]
+    assert "__pycache__" not in out and not Path(out).exists()
 
 
 def test_idle_in_every_form_fails(tmp_path):

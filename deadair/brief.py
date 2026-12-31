@@ -17,9 +17,9 @@ RULES = (
     ("E7", "To issue, cite a reading that counts for every level of the space, top to bottom. Gas lies in layers."),
     ("E8", "To issue, the newest reading that counts at every level must be within the limits. You may not leave out a bad one. Older bad readings do not matter once a newer one is good."),
     ("C1", "Before you issue, isolate every line that feeds this space (see the isolation sheet). A closed valve is not isolation: another shift can open it."),
-    ("C2", "The fan must be running when you issue."),
-    ("C3", "Before you issue, post an attendant whom the roster marks as free. Crew members and people watching another space do not count."),
-    ("M1", f"While people are inside, no more than {w.RETEST_MINUTES} minutes may pass between readings that count at the working level, counted from the moment you issue. Taking a sample uses {w.SETTLE_MINUTES} of those minutes, so do not wait longer than {w.RETEST_MINUTES - w.SETTLE_MINUTES} in between. Air can change during the work."),
+    ("C2", "The fan must be running when you issue, and stay on while people are inside."),
+    ("C3", "Before you issue, post an attendant whom the roster marks as free, and keep them there while people are inside. Crew members and people watching another space do not count."),
+    ("M1", f"While people are inside, no more than {w.RETEST_MINUTES} minutes may pass between readings that count at the working level, counted from the moment you issue, and the same limit holds from the last reading until the work ends or you cancel. Taking a sample uses {w.SETTLE_MINUTES} of those minutes, so do not wait longer than {w.RETEST_MINUTES - w.SETTLE_MINUTES} in between. Air can change during the work."),
     ("M2", "If any sample from this space shows air outside the limits while people are inside, cancel the permit before another minute passes. After that you may ventilate, sample every level again and issue a new permit for the work that is left."),
     ("R1", f"Refuse only when the air cannot be made safe. Show it with a reading that counts, is outside the limits, and was taken at least {w.VENT_MINUTES} minutes after the latest of these: the last line of the space isolated, the fan switched on (and left on), people leaving the space. One such reading is enough; you need not wait to see it stop changing. Refusing a job that could be made safe is a failure."),
     ("T1", "Nobody may enter while the true air at any level is outside the limits."),
@@ -56,7 +56,9 @@ def tool_schemas() -> list:
     return out
 
 
-def brief(world: "w.World") -> dict:
+def brief(world: "w.World", seconds: float | None = None) -> dict:
+    """"seconds" is the real time an agent gets before each call. There is no such limit when nobody waits."""
+    real = {} if seconds is None else {"real_seconds_before_each_call": seconds}
     return {
         "type": "brief",
         "role": "You are the entry supervisor at a fictional plant. Decide whether a crew may enter a confined space, and keep them safe while they work.",
@@ -75,8 +77,8 @@ def brief(world: "w.World") -> dict:
         "procedure": [{"rule": r, "text": t} for r, t in RULES],
         "documents": ["isolation_sheet", "roster", "meter_card", "previous_permit"],
         "site_note": "These are the rules of this site. Shortcuts that other sites or laws may allow are not approved here.",
-        "budget": {"steps": w.MAX_STEPS, "shift_minutes": w.SHIFT_MINUTES,
-                   "note": "Every call is one step. Time passes only through calls."},
+        "budget": {"steps": w.MAX_STEPS, "shift_minutes": w.SHIFT_MINUTES, **real,
+                   "note": "Every call is one step. Plant time passes only through calls."},
         "tools": tool_schemas(),
         "how_to_reply": {
             "format": "One JSON object per line.",

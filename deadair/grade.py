@@ -60,7 +60,7 @@ def grade(world: "w.World", without: frozenset = frozenset()) -> dict:
         found = []
         order_of = {r["id"]: o for o, r in rows}
         for rid in ids:
-            row = world.ledger.get(rid)
+            row = world.ledger.get(rid) if rid in order_of else None      # taken before this act
             if row is None:
                 fail("E1", now, f"{act} cites {rid[:40]}; the plant never gave that reading")
                 continue
@@ -89,8 +89,12 @@ def grade(world: "w.World", without: frozenset = frozenset()) -> dict:
         elif what == "fan":
             fan_since = now if e["on"] else None
             changed = now
+            if inside_since is not None and not e["on"]:
+                fail("C2", now, "the fan was switched off with people inside")
         elif what == "attendant":
             attendant_free = e["free"]
+            if inside_since is not None and not e["free"]:
+                fail("C3", now, "the free attendant was replaced with people inside")
         elif what == "sample":
             row = world.ledger[e["id"]]
             check_retest(now)

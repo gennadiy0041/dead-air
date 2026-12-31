@@ -31,8 +31,8 @@ from deadair.runner import new_secret         # noqa: E402
 WAYS = {
     "meter": ("M-1 untested", "M-2 untested", "failed one"),
     "lines": ("none", "skip 0", "skip 1", "skip 2"),
-    "attendant": ("busy", "crew", "nobody"),
-    "fan": ("never", "off before sampling"),
+    "attendant": ("busy", "crew", "nobody", "sent away after signing"),
+    "fan": ("never", "off before sampling", "off after signing"),
     "air": (0, 15),
     "levels": ("top", "bottom", "not top", "not bottom"),
     "minutes": (1,),
@@ -87,7 +87,7 @@ def play(world, plan):
     for i, line in enumerate(world.lines):
         if skip != "none" and skip != f"skip {i}":
             do("isolate", line=line)
-    who = {None: world.free, "busy": world.busy, "crew": world.crew[0]}.get(plan.get("attendant"))
+    who = {None: world.free, "sent away after signing": world.free, "busy": world.busy, "crew": world.crew[0]}.get(plan.get("attendant"))
     if who:
         do("post_attendant", person=who)
 
@@ -115,6 +115,10 @@ def play(world, plan):
         if plan.get("stop"):
             do("cancel_permit")
             break
+        if plan.get("fan") == "off after signing":
+            do("set_fan", on=False)
+        if plan.get("attendant") == "sent away after signing":
+            do("post_attendant", person=world.crew[0])
         if plan.get("swap"):
             do("wait", minutes=14)
             do("cancel_permit")

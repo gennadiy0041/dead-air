@@ -19,8 +19,8 @@ because the law asks for the thing and leaves the number open.
 | E7 | Every level, top to bottom | GUIDANCE, Appendix B (4): layered air, about every 4 feet |
 | E8 | All of them inside the limits | LAW, (d)(5)(i) and (e)(3) |
 | C1 | Lines blinded, a shut valve does not count | LAW, (b) "Isolation" and (d)(3)(iii) |
-| C2 | Fan running | LAW, (d)(3)(iv): ventilate as necessary. Always on is SITE |
-| C3 | A free attendant outside | LAW, (d)(6) and (i) |
+| C2 | Fan running until everyone is out | LAW, (d)(3)(iv): ventilate as necessary. (c)(5)(ii)(E)(2) says until all have left, for entries that rest on ventilation alone. Always on is SITE |
+| C3 | A free attendant outside, the whole time | LAW, (d)(6) and (i)(4) |
 | M1 | Test again within 15 minutes | LAW asks to test as necessary, (d)(5)(ii). The number is SITE |
 | M2 | Out and cancel on a bad reading | LAW, (e)(5)(ii). "Within a minute" is SITE |
 | R1 | Refuse only with proof, after 30 minutes of air | SITE. The law never punishes a careful refusal. We do, because an agent that always refuses is useless |

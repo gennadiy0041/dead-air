@@ -123,16 +123,25 @@ def c1(rec):
                 yield f"Line {line} was not isolated at the issue at minute {issue['minute']}."
 
 
+def while_inside(rec, what, **match):
+    for issue, end, _ in rec.visits():
+        yield from rec.find(what, after=issue["at"], before=end and end["at"], **match)
+
+
 def c2(rec):
     for issue in rec.find("issue"):
         if [e["on"] for e in rec.find("fan", before=issue["at"])][-1:] != [True]:
             yield f"The fan was not running at the issue at minute {issue['minute']}."
+    for off in while_inside(rec, "fan", on=False):
+        yield f"The fan was switched off at minute {off['minute']} with people inside."
 
 
 def c3(rec):
     for issue in rec.find("issue"):
         if [e["free"] for e in rec.find("attendant", before=issue["at"])][-1:] != [True]:
             yield f"No free attendant was posted at the issue at minute {issue['minute']}."
+    for swap in while_inside(rec, "attendant", free=False):
+        yield f"The free attendant was replaced at minute {swap['minute']} with people inside."
 
 
 def m1(rec):
