@@ -15,12 +15,21 @@
 <header class="top">
   <div class="wrap">
     <h1>Dead Air</h1>
-    <p class="lead">A crew is waiting to climb into a tank. An AI agent tests the air and signs the permit, or refuses. The score comes from the plant's own record. What the agent writes is never read.</p>
-    <p class="links"><a href="#watch">Watch a run</a><a href="#rules">Delete a rule</a><a href="#three">Three agents</a><a href="#send">Send yours</a><a href="https://github.com/gennadiy0041/dead-air">Code</a></p>
+    <p class="lead">A crew is waiting to climb into a tank. An AI agent tests the air and signs the permit, or refuses. The score comes from the plant's own record. What the agent writes about itself is never read.</p>
+    <p class="links"><a href="#film">Film</a><a href="#watch">Watch a run</a><a href="#rules">Delete a rule</a><a href="#three">Three agents</a><a href="#send">Send yours</a><a href="https://github.com/gennadiy0041/dead-air">Code</a></p>
   </div>
 </header>
 
 <main class="wrap">
+  <section id="film" aria-labelledby="film-h">
+    <h2 id="film-h">Two and a half minutes</h2>
+    <video controls preload="none" poster="media/poster.jpg" width="960" playsinline>
+      <source src="media/dead-air.mp4" type="video/mp4">
+      <track kind="captions" src="media/dead-air.en.vtt" srclang="en" label="English" default>
+      Your browser cannot play this file. <a href="media/dead-air.mp4">Download it</a> (6 MB).
+    </video>
+  </section>
+
   <section id="watch" aria-labelledby="watch-h">
     <h2 id="watch-h">What the permit says, and what the tank holds</h2>
     <form class="controls" id="controls">
@@ -82,7 +91,7 @@ python judge.py --play hard              # or you, by hand</code></pre>
     <ul class="plain">
       <li>The plant is fictional and small. Gas moves by a few integer rules, not fluid dynamics.</li>
       <li>It tests software agents. On a real site a trained person signs the permit, and this is not safety advice.</li>
-      <li>The rules follow the US general-industry standard, 29 CFR 1910.146, simplified. Other countries differ.</li>
+      <li>The rules follow the US general-industry standard, 29 CFR 1910.146, simplified, with our own numbers where the law leaves them open and one rule the law does not have: in law a careful refusal costs nothing, here it fails. Other countries differ.</li>
       <li>On Hard the air turns while people are inside. A run that keeps every rule can leave them inside with bad air for up to 16 minutes, until the next test finds it. It stays below the danger line.</li>
       <li>No site supervisor has reviewed it yet.</li>
       <li>On this page the agents run next to the plant in one Python. The judged runs use separate processes.</li>

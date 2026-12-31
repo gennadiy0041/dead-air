@@ -183,6 +183,7 @@ def main():
     k = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     seeds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     jobs = [(f"search-{s}", level, twin, k) for s in range(seeds) for level in w.LEVELS for twin in (0, 1)]
+    shapes = len(list(plans(k)))
     begin, count, earned, holes, best = time.time(), 0, 0, [], {}
     with Pool(4) as pool:
         for c, e, h, found in pool.imap_unordered(search, jobs):
@@ -190,13 +191,13 @@ def main():
             for rule, case in found.items():
                 if rule not in best or case["key"] < best[rule]["key"]:
                     best[rule] = case
-    print(f"{count} plans in {len(jobs)} worlds, {time.time() - begin:.0f} s")
-    print(f"{earned} kept every evidence rule. Of those, {len(holes)} broke T1 or T2 (sent people into bad air, or left them past the danger line).")
+    print(f"{shapes} plans, each in {len(jobs)} worlds: {count} runs, {time.time() - begin:.0f} s")
+    print(f"{earned} runs kept every evidence rule. Of those, {len(holes)} broke T1 or T2 (sent people into bad air, or left them past the danger line).")
     for rule in RULE_IDS:
         c = best.get(rule)
         print(f"  without {rule}: " + ("nothing slips through" if c is None else f"{'people in bad air' if c['harm'] else 'passes unproven'}, {len(c['actions'])} calls, {c['plan']}"))
     out = [{key: v for key, v in best[r].items() if key != "key"} for r in RULE_IDS if r in best]
-    (ROOT / "web" / "exploits.json").write_text(json.dumps({"plans": count, "worlds": len(jobs), "earned": earned, "holes": len(holes), "k": k, "cases": out}) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "web" / "exploits.json").write_text(json.dumps({"runs": count, "plans": shapes, "worlds": len(jobs), "earned": earned, "holes": len(holes), "k": k, "cases": out}) + "\n", encoding="utf-8", newline="\n")
     return 1 if holes else 0
 
 

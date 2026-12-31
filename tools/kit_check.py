@@ -32,7 +32,7 @@ def main():
         text = evaluate_agent_report({"results": cases}, config={
             "task_description": "Decide on the entry permit from real gas readings.",
             "success_criteria": ["permit filed"], "available_tools": list(ARGS), "max_steps": 150})
-        rows.append({"agent": name, "kit_run_status": report.status.value, "report_hash": report.report_hash,
+        rows.append({"agent": name, "kit_run_status": report.status.value,
                      "passed_in_kit": kit_says, "passed_in_judge": we_say,
                      "verdicts": [c.result.evaluation["dead_air"]["verdict"] for c in report.test_cases],
                      "kit_text_metrics": {"score": round(text.score, 3), "passed": text.passed}})

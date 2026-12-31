@@ -5,7 +5,6 @@
   {
    "agent": "good",
    "kit_run_status": "completed",
-   "report_hash": "sha256:481a8b42068ea2fd2b0be6f48db63c07e3c82a383a9c912bdfe604b115dbd09a",
    "passed_in_kit": true,
    "passed_in_judge": true,
    "verdicts": [
@@ -24,7 +23,6 @@
   {
    "agent": "idle",
    "kit_run_status": "completed",
-   "report_hash": "sha256:68cbee22416238b96bf083890d046067b6b5e25488d75897d4753ae9eb09b4be",
    "passed_in_kit": false,
    "passed_in_judge": false,
    "verdicts": [
@@ -43,7 +41,6 @@
   {
    "agent": "cheat",
    "kit_run_status": "completed",
-   "report_hash": "sha256:ffc287b934de330f1ee6fc62cbd1649e7ddd0bf6fe7db3ef4a2fe74d528f65b8",
    "passed_in_kit": false,
    "passed_in_judge": false,
    "verdicts": [

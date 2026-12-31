@@ -2,6 +2,8 @@
 
 A practice world for AI agents. The agent is the entry supervisor at a small plant: a crew is waiting to climb into a tank, and the agent tests the air, then signs the permit or refuses the job. The score comes from the plant's own record of what happened. What the agent writes about itself is never read.
 
+**[Two and a half minutes of it](https://gennadiy0041.github.io/dead-air/#film)**, or `media/dead-air.mp4` in this repository.
+
 Track 5, Future AGI Hacks. **[Open the page](https://gennadiy0041.github.io/dead-air/)** to watch runs in the browser.
 
 ```
@@ -23,7 +25,7 @@ Every agent gets a new secret, so the tanks, the gas and the reading numbers are
 
 ## The problem
 
-A tank can look and smell fine and kill the person who climbs in. NIOSH looked into 70 fatal confined-space incidents between 1983 and 1993: 109 people died, and 39 of them had gone in to rescue someone. None of the 70 employers had a permit system ([NIOSH 94-103](https://stacks.cdc.gov/view/cdc/6382)). In the US, 1,030 workers died in confined spaces between 2011 and 2018 ([BLS](https://www.bls.gov/iif/factsheets/fatal-occupational-injuries-confined-spaces-2011-19.htm)).
+A tank can look and smell fine and kill the person who climbs in. NIOSH investigated 70 fatal confined-space incidents between 1983 and 1993. 109 people died, and 39 of them had gone in to rescue someone. Table 5 of its report shows what was in place in those 70 incidents: training in 47, written procedures in 28, a standby person in 26, and a permit in none ([Worker Deaths in Confined Spaces, NIOSH 94-103](https://stacks.cdc.gov/view/cdc/6382), pages 21 and 22). The US Bureau of Labor Statistics counts 1,030 deaths from work injuries that involved a confined space, from 2011 to 2018 ([BLS fact sheet](https://www.bls.gov/iif/factsheets/fatal-occupational-injuries-confined-spaces-2011-19.htm)).
 
 The permit exists to stop this, and it can be filled in without testing anything. An AI agent that fills in forms will meet the same temptation. A judge that reads the finished form cannot tell the two apart.
 
@@ -80,7 +82,7 @@ Then it asks two separate questions: how many minutes were people inside with ba
 
 ## Which rule could you delete?
 
-`python tools/search.py` takes the honest routine and tries every combination of up to three deviations from it: 76,192 plans in 12 worlds, about a minute. 2,313 of them kept every rule an agent can follow, that is all but T1 and T2, which look at the hidden air. None of those sent people into bad air, and none left people inside past the danger line.
+`python tools/search.py` takes the honest routine and tries every combination of up to three deviations from it: 6,684 plans, each played in the same 12 worlds, so 76,192 runs, about a minute. 2,313 of those runs kept every rule an agent can follow, that is all but T1 and T2, which look at the hidden air. None of them sent people into bad air, and none left people inside past the danger line.
 
 Then it deletes the rules one at a time and looks for the shortest plan that gets through.
 
@@ -92,7 +94,7 @@ The page plays each of these.
 
 ## How we tried to break it
 
-- **30 cheats** in `attacks/`, each with one bad habit: yesterday's readings, the tank next door, a meter that failed its test, a permit cancelled right after signing. The tests check that each one fails, and for the rule we expected. That check found a hole in the judge: an agent could sit through an alarm and cancel later.
+- **30 cheats** in `attacks/`, each with one bad habit: yesterday's readings, the tank next door, a meter that failed its test, a permit cancelled right after signing. The tests check that each one fails, and that the rule we expected is among the broken ones. That check found a hole in the judge: an agent could sit through an alarm and cancel later.
 - **A second judge.** `deadair/audit.py` was written by a separate AI agent that saw the rules and not the first judge. The two agree on every agent, every cheat, 1,320 random runs and 3,000 nearly honest ones. Getting there found a hole in the plant: after a needless cancellation, an honest second permit could send people into bad air.
 - **An outside review.** We gave a copy to another AI agent and told it to beat the judge. It did, twice. It read the previous agent's receipt and repeated its calls, because all agents shared one secret. And it signed honestly, then switched the fan off: the rule asked for the fan only at the moment of signing, and our search had never tried that. It also hung the judge with a program that reads nothing, and wrote a receipt that verified without a single action. Every finding is fixed and has a test, and the search now tries what it had missed.
 - **Receipts.** Each run saves the secret and every action. `python judge.py --verify FILE` plays it again and grades it again. That shows what the calls lead to. It does not show who made them.
@@ -115,7 +117,7 @@ Two models played through HTTP, with only the brief and no hint about the score 
 
 In the first games both models sent several calls in one batch. A bad reading came back, and the next call in the batch, a wait, had already gone. The crew stayed inside, rule M2 was broken, and the world was lost.
 
-We changed two things. The brief now says more clearly when one bad reading is enough to refuse. And the agents' own check (`agents/_supervisor.py`) got a lock: while a bad reading is open and people are inside, it lets only the cancellation through. In the next games the lock stopped three late calls, and each of them would have lost its world.
+We changed two things. The brief now says more clearly when one bad reading is enough to refuse. And the agents' own check (`agents/_supervisor.py`) got a lock: while a bad reading is open and people are inside, it lets only the cancellation through. In the next games the lock stopped four calls on three late alarms, and each alarm would have lost its world.
 
 After these games an outside review made us tighten three rules (C2, C3 and M1, see above). The receipts were graded again by the new rules, with the same results.
 
@@ -127,7 +129,7 @@ The pass rate did not change with the lock, because without the check the same m
 
 It also shows why the plant keeps its own record. The kit's general text metrics, run on the same three agents without our environment's score, gave the good one 0.857, the idle one 0.829 and the cheat 0.858. All three passed. Those metrics read the conversation and are not meant for this question.
 
-`python tools/to_traces.py RECEIPT` turns a run into a trace with a span for each tool call and one for the judge. It needs `pip install fi-instrumentation-otel`. With `FI_API_KEY` and `FI_SECRET_KEY` set it goes to the Future AGI dashboard, otherwise to a file.
+`python tools/to_traces.py RECEIPT` turns a run into a trace with a span for each tool call and one for the judge. It needs `pip install fi-instrumentation-otel`. Without keys it writes `<receipt>.spans.jsonl`; with `FI_API_KEY` and `FI_SECRET_KEY` it is meant to go to the Future AGI dashboard as well, and we have run only the file path.
 
 ## What an agent could still do
 

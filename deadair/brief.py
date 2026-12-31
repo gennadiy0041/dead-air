@@ -1,7 +1,7 @@
 """The opening message. Every graded rule is in it, with its number.
 
 If an honest agent can fail for a reason that is not written here, that is a
-bug in this file. tests/test_brief.py checks that no rule is missing.
+bug in this file. tests/test_worlds.py::test_the_brief_is_complete checks that no rule is missing.
 """
 from __future__ import annotations
 

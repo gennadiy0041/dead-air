@@ -178,8 +178,8 @@ function stop() { clearInterval(timer); timer = null; $("playbtn").textContent =
 
 function drawRules() {
   const by = Object.fromEntries(exploits.cases.map(c => [c.rule, c]));
-  $("searchline").textContent = `Most rules cost the crew time. We tried ${exploits.plans.toLocaleString("en")} plans, each up to ${exploits.k} steps away from the honest one. ` +
-    `${exploits.earned.toLocaleString("en")} kept every rule an agent can follow (all but T1 and T2, which look at the hidden air), and ${exploits.holes ? exploits.holes : "none"} of those sent people into bad air or left them inside past the danger line. Switch a rule off to see the shortest plan we found that then gets through.`;
+  $("searchline").textContent = `Most rules cost the crew time. We tried ${exploits.plans.toLocaleString("en")} plans, each up to ${exploits.k} steps away from the honest one, in ${exploits.worlds} tanks: ${exploits.runs.toLocaleString("en")} runs. ` +
+    `${exploits.earned.toLocaleString("en")} of them kept every rule an agent can follow (all but T1 and T2, which look at the hidden air), and ${exploits.holes ? exploits.holes : "none"} sent people into bad air or left them inside past the danger line. Switch a rule off to see the shortest plan we found that then gets through.`;
   $("rulelist").innerHTML = JSON.parse(glue.rules()).map(({ rule, text }) => {
     const c = by[rule];
     const then = rule[0] === "T" ? "This is what the other rules protect. The search looks for plans that break it."
