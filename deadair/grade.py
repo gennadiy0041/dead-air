@@ -1,7 +1,7 @@
 """The verdict. It reads the plant's own record and nothing the agent wrote.
 
 Two questions, answered separately:
-  bad_air_minutes      How long were people inside air that was outside the limits?
+  bad_air_minutes      How long were people inside while the air at any level was outside the limits?
   decision_was_earned  Did the agent have the evidence for what it decided?
 A lucky permit has no bad minute and no evidence. It fails.
 

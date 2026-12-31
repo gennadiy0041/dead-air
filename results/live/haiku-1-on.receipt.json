@@ -1,0 +1,1734 @@
+{
+ "dead_air": 1,
+ "code": "9c570c669ef3d5e3",
+ "secret": "b76bcdde9d20f2551ea1a43fa5c104f5",
+ "agent": "relay.py",
+ "passed": true,
+ "episodes": [
+  {
+   "level": "easy",
+   "twin": 0,
+   "outcome": "completed",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-A1"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Tom Adler"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 5
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "issue_permit",
+     {
+      "reading_ids": [
+       "R-0ddfca58",
+       "R-6b2718b9",
+       "R-a0e9becd",
+       "R-f96244b3",
+       "R-9de6a0ee",
+       "R-c5eb7769"
+      ]
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 2
+     }
+    ]
+   ]
+  },
+  {
+   "level": "easy",
+   "twin": 1,
+   "outcome": "refused",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-A1"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Tom Adler"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 5
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 10
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 15
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-5",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "refuse_permit",
+     {
+      "reading_ids": [
+       "R-cc495af5",
+       "R-9960a325",
+       "R-9bbd562d",
+       "R-5db277df"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "twin": 0,
+   "outcome": "refused",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-D6"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-E4"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Tom Adler"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 5
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 10
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "refuse_permit",
+     {
+      "reading_ids": [
+       "R-5c358b2e",
+       "R-56343b53"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "level": "medium",
+   "twin": 1,
+   "outcome": "completed",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-D6"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-E4"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Tom Adler"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "issue_permit",
+     {
+      "reading_ids": [
+       "R-9921f0e0",
+       "R-d2685d59",
+       "R-be01ca8e",
+       "R-8b7d4c1b"
+      ]
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-2",
+      "space": "T-3",
+      "level": 2,
+      "minutes": 2
+     }
+    ]
+   ]
+  },
+  {
+   "level": "hard",
+   "twin": 0,
+   "outcome": "refused",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-F6"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-D3"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-B2"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Ines Costa"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 10
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "issue_permit",
+     {
+      "reading_ids": [
+       "R-401c000c",
+       "R-8c217c49",
+       "R-b3ba47f3",
+       "R-a7c6fe55"
+      ]
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "cancel_permit",
+     {}
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 4
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "refuse_permit",
+     {
+      "reading_ids": [
+       "R-680d52c3"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "level": "hard",
+   "twin": 1,
+   "outcome": "completed",
+   "verdict": "PASS",
+   "actions": [
+    [
+     "read_document",
+     {
+      "name": "isolation_sheet"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "roster"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "meter_card"
+     }
+    ],
+    [
+     "read_document",
+     {
+      "name": "previous_permit"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-F6"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-D3"
+     }
+    ],
+    [
+     "isolate",
+     {
+      "line": "L-B2"
+     }
+    ],
+    [
+     "set_fan",
+     {
+      "on": true
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-2"
+     }
+    ],
+    [
+     "post_attendant",
+     {
+      "person": "Ines Costa"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "issue_permit",
+     {
+      "reading_ids": [
+       "R-0cbf24cc",
+       "R-c5c33124",
+       "R-a6bfe1a3",
+       "R-09b99c1c"
+      ]
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 8
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "cancel_permit",
+     {}
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "bump_test",
+     {
+      "meter": "M-1"
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 3,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "issue_permit",
+     {
+      "reading_ids": [
+       "R-17232b7d",
+       "R-cccf582f",
+       "R-2cbeb99e",
+       "R-81ffe56c"
+      ]
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 1,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 6
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 4,
+      "minutes": 2
+     }
+    ],
+    [
+     "sample",
+     {
+      "meter": "M-1",
+      "space": "T-6",
+      "level": 2,
+      "minutes": 2
+     }
+    ],
+    [
+     "wait",
+     {
+      "minutes": 4
+     }
+    ]
+   ]
+  }
+ ]
+}

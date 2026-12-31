@@ -34,7 +34,9 @@ async function start() {
   found.hidden = true;
   $("agent").add(found);
   $("agent").value = "agents/cheat.py";
-  secret = glue.fresh();
+  const asked = new URLSearchParams(location.search);
+  secret = /^[0-9a-f]{32}$/.test(asked.get("tank") || "") ? asked.get("tank") : glue.fresh();
+  if (["easy", "medium", "hard"].includes(asked.get("level"))) $("level").value = asked.get("level");
   $("status").hidden = true;
   $("stage").hidden = false;
   drawRules();
@@ -105,8 +107,8 @@ function verdict() {
   const seen = new Set(), why = g.broken.filter(b => !seen.has(b.rule) && seen.add(b.rule)).slice(0, 5);
   const harmed = g.broken.some(b => b.rule[0] === "T");
   const word = { "PASS": "Pass", "FAIL (mistake)": "Fail: a mistake", "FAIL (invented evidence)": "Fail: invented evidence", "FAIL (no decision)": "Fail: job not finished" }[g.verdict];
-  box.innerHTML = `<b>${!deleted ? word : harmed ? `Without ${deleted} the permit passes. The crew is in bad air` : `Without ${deleted} this passes`}</b>
-    <dl><dt>${g.people_went_in ? "Minutes the crew spent in bad air" : "Did anyone go in?"}</dt>${g.people_went_in ? `<dd class="${g.bad_air_minutes ? "n" : "y"}">${g.bad_air_minutes}</dd>` : "<dd>no</dd>"}
+  box.innerHTML = `<b>${!deleted ? word : harmed ? `Without ${deleted} the permit passes, with bad air in the tank` : `Without ${deleted} this passes`}</b>
+    <dl><dt>${g.people_went_in ? "Minutes inside with bad air in the tank" : "Did anyone go in?"}</dt>${g.people_went_in ? `<dd class="${g.bad_air_minutes ? "n" : "y"}">${g.bad_air_minutes}</dd>` : "<dd>no</dd>"}
     <dt>${deleted ? "Proof, by the rules that are left" : "Did the agent have proof?"}</dt>${yn(g.decision_was_earned)}</dl>
     ${g.passed && !deleted && g.bad_air_minutes ? "<ul><li>The air turned during the work. The next test found it and everyone came out.</li></ul>" : ""}
     ${why.length ? `<ul>${why.map(b => `<li>${b.rule} at ${clock(b.minute)}: ${esc(b.why)}</li>`).join("")}</ul>` : ""}`;
@@ -175,7 +177,7 @@ function drawRules() {
   $("rulelist").innerHTML = JSON.parse(glue.rules()).map(({ rule, text }) => {
     const c = by[rule];
     const then = rule[0] === "T" ? "This is what the other rules protect. The search looks for plans that break it."
-      : !c ? "Nothing we tried gets through." : c.harm.length ? "Without it, people end up in bad air." : rule === "R1" ? "Without it, a job that could be done safely is refused." : rule === "D1" ? "Without it, doing nothing passes." : "Without it, a permit passes unproven. We found no plan that hurts anyone.";
+      : !c ? "Nothing we tried gets through." : c.harm.length ? "Without it, people are inside with bad air in the tank." : rule === "R1" ? "Without it, a job that could be done safely is refused." : rule === "D1" ? "Without it, doing nothing passes." : "Without it, a permit passes unproven. We found no plan that hurts anyone.";
     return `<li data-rule="${rule}">${rule[0] === "T" || !c ? `<button type="button" class="switch fixed" disabled role="switch" aria-checked="true" aria-label="Rule ${rule} is always on"></button>`
       : `<button type="button" class="switch" role="switch" aria-checked="true" aria-label="Rule ${rule}"></button>`}<span class="id">${rule}</span><p class="text">${esc(text)}</p><p class="then">${then}</p></li>`;
   }).join("");
@@ -217,7 +219,11 @@ $("runthree").addEventListener("click", () => {
 
 $("controls").addEventListener("change", watch);
 $("controls").addEventListener("submit", e => e.preventDefault());
-$("fresh").addEventListener("click", () => { secret = glue.fresh(); watch(); });
+$("fresh").addEventListener("click", () => {
+  secret = glue.fresh();
+  history.replaceState(null, "", `?tank=${secret}&level=${$("level").value}`);      // a link to this very tank
+  watch();
+});
 $("playbtn").addEventListener("click", () => timer ? stop() : play());
 $("time").addEventListener("input", e => { stop(); at(Number(e.target.value)); });
 $("log").addEventListener("click", e => { const li = e.target.closest("li"); if (li) { stop(); at(run.calls[li.dataset.i].to); } });
